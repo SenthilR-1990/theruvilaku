@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard</title>
+<style>
+:root{
+--bg:#eef2ff;
+--card:#ffffff;
+--primary:#6366f1;
+--secondary:#06b6d4;
+--success:#22c55e;
+--warn:#f59e0b;
+--danger:#ef4444;
+--text:#1f2937;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Segoe UI,Arial;background:var(--bg);color:var(--text);display:flex}
+
+/* SIDEBAR */
+.sidebar{width:240px;height:100vh;position:fixed;background:linear-gradient(180deg,#6366f1,#06b6d4);color:white;padding:25px}
+.sidebar h2{text-align:center;margin-bottom:25px}
+.sidebar a{display:block;padding:12px;border-radius:12px;margin:6px 0;color:white;text-decoration:none;transition:.25s}
+.sidebar a:hover{background:rgba(255,255,255,.2)}
+
+/* MAIN */
+.main{margin-left:240px;width:calc(100% - 240px);padding:30px}
+.header{background:white;padding:18px;border-radius:16px;box-shadow:0 10px 25px rgba(0,0,0,.08);margin-bottom:25px}
+
+/* CARDS */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}
+.card{background:white;border-radius:18px;padding:22px;box-shadow:0 10px 25px rgba(0,0,0,.08);cursor:pointer;position:relative;overflow:hidden;transition:.3s}
+.card:hover{transform:translateY(-6px) scale(1.02)}
+.card::after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent,rgba(99,102,241,.15));opacity:0;transition:.3s}
+.card:hover::after{opacity:1}
+.card h3{margin:0 0 10px;color:var(--primary)}
+.card p{font-size:32px;font-weight:bold;margin:0}
+
+/* TABLE */
+.tableWrap{background:white;border-radius:16px;padding:15px;margin-top:25px;box-shadow:0 10px 25px rgba(0,0,0,.08)}
+table{width:100%;border-collapse:collapse}
+th,td{padding:12px;text-align:left}
+th{background:#eef2ff;color:#4338ca}
+tr:nth-child(even){background:#f9fafb}
+
+.badge{padding:5px 10px;border-radius:999px;font-size:12px;font-weight:600}
+.admin{background:var(--success);color:white}
+.user{background:var(--primary);color:white}
+.status-pending{background:var(--warn);color:white}
+.status-approved{background:var(--success);color:white}
+.status-rejected{background:var(--danger);color:white}
+
+button{padding:7px 13px;border:none;border-radius:10px;cursor:pointer;background:var(--primary);color:white;font-weight:600;transition:.2s}
+button:hover{transform:scale(1.05)}
+.btn-danger{background:var(--danger)}
+.btn-edit{background:var(--secondary)}
+
+.section{display:none}
+.section.active{display:block} </style>
+
+</head>
+<body>
+
+<div class="sidebar">
+<h2>ADMIN PANEL</h2>
+<a onclick="show('dashboard')">🏠 Dashboard</a>
+<a onclick="show('users');loadUsers()">👥 Users</a>
+<a onclick="show('reports');loadReports()">📰 Reports</a>
+<a href="/logout">🚪 Logout</a>
+</div>
+
+<div class="main">
+
+<div id="dashboard" class="section active">
+<div class="header"><h1>Dashboard Overview</h1></div>
+<div class="cards">
+<div class="card" onclick="show('users');loadUsers()"><h3>Total Users</h3><p id="totalUsers">0</p></div>
+<div class="card" onclick="loadReports('pending');show('reports')"><h3>Pending</h3><p id="pending">0</p></div>
+<div class="card" onclick="loadReports('approved');show('reports')"><h3>Approved</h3><p id="approved">0</p></div>
+<div class="card" onclick="loadReports('rejected');show('reports')"><h3>Rejected</h3><p id="rejected">0</p></div>
+</div>
+</div>
+
+<div id="users" class="section">
+<div class="header"><h1>User Management</h1></div>
+<div class="tableWrap">
+<table>
+<thead><tr><th>ID</th><th>Username</th><th>Role</th><th>Actions</th></tr></thead>
+<tbody id="usersTable"></tbody>
+</table>
+</div>
+</div>
+
+<div id="reports" class="section">
+<div class="header"><h1>News Reports</h1></div>
+<div class="tableWrap">
+<table>
+<thead><tr><th>ID</th><th>Title</th><th>Status</th><th>Uploaded</th><th>Approved</th><th>Actions</th></tr></thead>
+<tbody id="reportsTable"></tbody>
+</table>
+</div>
+</div>
+
+</div>
+
+<script>
+function show(id){document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active')}
+
+fetch('/adminStats').then(r=>r.json()).then(d=>{
+if(d.summary){
+ totalUsers.innerText=d.summary.users||0;
+ pending.innerText=d.summary.pending||0;
+ approved.innerText=d.summary.approved||0;
+ rejected.innerText=d.summary.rejected||0;
+}
+});
+
+function loadUsers(){fetch('/adminUsers').then(r=>r.json()).then(users=>{
+const tbody=document.getElementById('usersTable');tbody.innerHTML='';
+users.forEach(u=>{
+const tr=document.createElement('tr');
+const toggle=u.role==='admin'?'user':'admin';
+tr.innerHTML=`<td>${u.id}</td><td>${u.username}</td><td><span class='badge ${u.role}'>${u.role}</span></td><td><button onclick="changeRole(${u.id},'${toggle}')">Make ${toggle}</button> <button class='btn-danger' onclick="deleteUser(${u.id})">Delete</button></td>`;
+tbody.appendChild(tr);
+});
+});}
+
+function changeRole(id,role){fetch('/changeRole/'+id,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({role})}).then(()=>loadUsers())}
+function deleteUser(id){if(confirm('Delete user?'))fetch('/deleteUser/'+id,{method:'DELETE'}).then(()=>loadUsers())}
+
+function formatDate(d){if(!d)return '-';return new Date(d).toLocaleString();}
+function loadReports(filter){fetch('/allNews').then(r=>r.json()).then(list=>{
+const tbody=document.getElementById('reportsTable');tbody.innerHTML='';
+list.filter(n=>!filter||n.status===filter).forEach(n=>{
+const tr=document.createElement('tr');
+tr.innerHTML=`<td>${n.id}</td><td>${n.title}</td><td><span class='badge status-${n.status}'>${n.status}</span></td><td>${formatDate(n.created_at)}</td><td>${formatDate(n.approved_at)}</td><td><button class='btn-edit' onclick="sendCorrection(${n.id})">Send Correction</button><button class='btn-danger' onclick="deleteNews(${n.id})">Delete</button></td>`;
+tbody.appendChild(tr);
+});
+});}
+
+function deleteNews(id){if(confirm('Delete this news?'))fetch('/deleteNews/'+id,{method:'DELETE'}).then(()=>loadReports())}
+function sendCorrection(id){const title=prompt('Corrected title');if(!title)return;fetch('/sendCorrection/'+id,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title})}).then(()=>loadReports())}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>User News</title>
+
+<style>
+body{
+    margin:0;
+    font-family:Segoe UI;
+    background:#eef2f7;
+}
+
+/* LAYOUT */
+.container{
+    display:flex;
+    min-height:100vh;
+}
+
+/* SIDEBAR */
+.sidebar{
+    width:240px;
+    background:#ffffff;
+    padding:20px;
+    border-right:1px solid #ddd;
+}
+
+.sidebar h3{margin-top:0}
+.sidebar div{
+    padding:12px;
+    border-radius:10px;
+    cursor:pointer;
+    margin:8px 0;
+}
+.sidebar div:hover{background:#e8f0ff}
+
+/* CONTENT */
+.content{
+    flex:1;
+    padding:25px 40px;
+}
+
+/* NEWS CARD */
+.news{
+    background:white;
+    padding:18px;
+    border-radius:14px;
+    margin-bottom:18px;
+    box-shadow:0 8px 20px rgba(0,0,0,.06);
+}
+
+.news h2{margin:0 0 8px}
+.news p{color:#444}
+.news a{color:#4f46e5;text-decoration:none;font-weight:bold}
+
+/* BOTTOM BAR */
+.bottomBar{
+    margin-top:30px;
+    padding:20px;
+    background:white;
+    border-radius:14px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:15px;
+    box-shadow:0 8px 20px rgba(0,0,0,.06);
+}
+
+/* SEARCH */
+.searchBox input{
+    padding:10px 14px;
+    border-radius:8px;
+    border:1px solid #ccc;
+    width:220px;
+}
+.searchBox button{
+    padding:10px 16px;
+    background:#4f46e5;
+    color:white;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+}
+
+/* PAGINATION */
+.pagination button{
+    padding:8px 14px;
+    border:none;
+    background:#111827;
+    color:white;
+    border-radius:8px;
+    cursor:pointer;
+}
+.pagination span{
+    margin:0 10px;
+    font-weight:bold;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+<h3>CATEGORIES</h3>
+<div onclick="filterCat('')">Show all</div>
+<div onclick="filterCat('Advertisement')">Advertisement</div>
+<div onclick="filterCat('Life Style Modification')">Life Style Modification</div>
+<div onclick="filterCat('Health')">Health</div>
+</div>
+
+<!-- CONTENT -->
+<div class="content">
+
+<div id="newsBox"></div>
+
+<!-- SEARCH + PAGINATION -->
+<div class="bottomBar">
+
+    <div class="searchBox">
+        <input id="searchInput" placeholder="Search news...">
+        <button onclick="searchNews()">Search</button>
+    </div>
+
+    <div class="pagination">
+        <button onclick="prevPage()">Prev</button>
+        <span id="pageNo">1</span>
+        <button onclick="nextPage()">Next</button>
+    </div>
+
+</div>
+
+</div>
+</div>
+
+<script>
+let page=1;
+let currentCategory="";
+
+/* SHOW NEWS */
+function showNews(list){
+ const box=document.getElementById("newsBox");
+ box.innerHTML="";
+
+ if(list.length===0){
+    box.innerHTML="<h3>No news found</h3>";
+    return;
+ }
+
+ list.forEach(n=>{
+  if(currentCategory && n.category!==currentCategory) return;
+
+  box.innerHTML+=`
+  <div class="news">
+   <small>${n.category}</small>
+   <h2>${n.title}</h2>
+   <p>${n.description.substring(0,150)}...</p>
+   <a href="read.html?id=${n.id}">Read more</a>
+  </div>`;
+ });
+}
+
+/* LOAD NEWS */
+function loadNews(){
+ fetch("/news?page="+page)
+ .then(r=>r.json())
+ .then(showNews);
+
+ document.getElementById("pageNo").innerText=page;
+}
+
+/* SEARCH */
+function searchNews(){
+ const q=document.getElementById("searchInput").value;
+
+ fetch("/search?q="+encodeURIComponent(q))
+ .then(r=>r.json())
+ .then(showNews);
+}
+
+/* CATEGORY FILTER */
+function filterCat(cat){
+ currentCategory=cat;
+ loadNews();
+}
+
+/* PAGINATION */
+function nextPage(){ page++; loadNews(); }
+function prevPage(){ if(page>1) page--; loadNews(); }
+
+loadNews();
+</script>
+
+</body>
+</html>

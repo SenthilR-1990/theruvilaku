@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Approval Dashboard</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+
+<style>
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  font-family:Poppins,sans-serif;
+  background:linear-gradient(135deg,#e0ecff,#fce4ff,#e8fff5);
+  min-height:100vh;
+}
+
+/* background glow */
+body::before,body::after{
+  content:"";
+  position:fixed;
+  width:420px;
+  height:420px;
+  border-radius:50%;
+  filter:blur(120px);
+  z-index:0;
+}
+body::before{background:#7aa8ff;top:-150px;left:-150px}
+body::after{background:#ffb6d9;bottom:-150px;right:-150px}
+
+/* HEADER */
+.header{
+  position:relative;
+  z-index:1;
+  padding:25px 40px;
+  font-size:28px;
+  font-family:"Playfair Display",serif;
+  background:linear-gradient(90deg,#4a7cff,#ff5bb0);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+}
+
+/* LOGOUT */
+.logout{
+  position:fixed;
+  top:20px;
+  right:20px;
+  background:linear-gradient(135deg,#ff5b5b,#ff7b7b);
+  color:white;
+  padding:10px 18px;
+  border-radius:12px;
+  text-decoration:none;
+  font-weight:500;
+  z-index:2;
+}
+
+/* CONTAINER */
+.container{
+  position:relative;
+  z-index:1;
+  max-width:1100px;
+  margin:20px auto 60px;
+  padding:10px;
+}
+
+/* CARD */
+.card{
+  background:rgba(255,255,255,.85);
+  backdrop-filter:blur(14px);
+  border-radius:24px;
+  padding:20px;
+  margin:20px 0;
+  display:grid;
+  grid-template-columns:260px 1fr;
+  gap:25px;
+  box-shadow:0 20px 60px rgba(0,0,0,.12);
+  animation:fade .5s ease;
+}
+
+@keyframes fade{from{opacity:0;transform:translateY(20px)}}
+
+/* IMAGE */
+.card img{
+  width:100%;
+  height:180px;
+  object-fit:cover;
+  border-radius:16px;
+}
+
+/* TEXT */
+.title{font-size:20px;font-weight:600;margin-bottom:6px}
+.subtitle{color:#555;margin-bottom:8px}
+.desc{
+  font-size:14px;
+  color:#444;
+  line-height:1.6;
+  max-height:120px;
+  overflow:hidden;
+}
+
+/* CATEGORY BADGE */
+.badge{
+  display:inline-block;
+  padding:4px 12px;
+  border-radius:20px;
+  font-size:12px;
+  font-weight:600;
+  margin-bottom:8px;
+}
+
+.Health{background:#e7f7ed;color:#1a7d48}
+.Advertisement{background:#fff3e7;color:#a65c00}
+.Life{background:#e7f0ff;color:#2046a8}
+
+/* ACTION BUTTONS */
+.actions{margin-top:15px}
+
+button{
+  border:none;
+  padding:10px 18px;
+  border-radius:12px;
+  cursor:pointer;
+  margin-right:10px;
+  font-weight:600;
+  transition:.3s;
+}
+
+.approve{
+  background:linear-gradient(135deg,#2ecc71,#27ae60);
+  color:white;
+}
+.approve:hover{box-shadow:0 10px 25px rgba(46,204,113,.45)}
+
+.reject{
+  background:linear-gradient(135deg,#ff5b5b,#e74c3c);
+  color:white;
+}
+.reject:hover{box-shadow:0 10px 25px rgba(231,76,60,.45)}
+
+.empty{
+  text-align:center;
+  margin-top:80px;
+  font-size:20px;
+  color:#666;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">Pending Articles Review</div>
+<a class="logout" href="/logout">Logout</a>
+
+<div class="container" id="list"></div>
+
+<script>
+function load(){
+fetch("/pending")
+.then(r=>r.json())
+.then(data=>{
+
+ const box=document.getElementById("list");
+ box.innerHTML="";
+
+ if(!data.length){
+   box.innerHTML='<div class="empty">No pending articles 🎉</div>';
+   return;
+ }
+
+ data.forEach(n=>{
+
+  let badgeClass=n.category.replace(" ","");
+
+  box.innerHTML+=`
+  <div class="card">
+
+    <img src="/uploads/${n.image}">
+
+    <div>
+      <div class="badge ${badgeClass}">${n.category}</div>
+      <div class="title">${n.title}</div>
+      <div class="subtitle">${n.header}</div>
+      <div class="desc">${n.description}</div>
+
+      <div class="actions">
+        <button class="approve" onclick="approve(${n.id})">Approve</button>
+        <button class="reject" onclick="reject(${n.id})">Reject</button>
+      </div>
+    </div>
+
+  </div>`;
+ });
+});
+}
+
+function approve(id){
+ if(confirm("Approve this article?"))
+  location="/approve/"+id;
+}
+
+function reject(id){
+ if(confirm("Reject this article?"))
+  location="/reject/"+id;
+}
+
+load();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Register</title>
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:"Segoe UI",sans-serif;
+}
+
+body{
+  height:100vh;
+  background:linear-gradient(180deg,#050b1a,#1c2b3a,#2b5876);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  overflow:hidden;
+  color:#fff;
+}
+
+/* spotlight */
+.spotlight{
+  position:fixed;
+  width:360px;
+  height:360px;
+  background:radial-gradient(
+    circle,
+    rgba(255,210,160,0.18),
+    rgba(255,190,140,0.10),
+    transparent 80%
+  );
+  pointer-events:none;
+}
+
+/* card */
+.card{
+  width:420px;
+  background:rgba(255,255,255,0.08);
+  backdrop-filter:blur(18px);
+  padding:30px;
+  border-radius:18px;
+  box-shadow:0 30px 60px rgba(0,0,0,.5);
+  z-index:2;
+}
+
+h2{
+  text-align:center;
+  margin-bottom:20px;
+  color:#ffe9a8;
+  text-shadow:0 0 10px rgba(255,200,120,.6);
+}
+
+input,select{
+  width:100%;
+  padding:13px;
+  margin-bottom:12px;
+  border:none;
+  border-radius:10px;
+  background:rgba(255,255,255,.18);
+  color:#fff;
+}
+
+button{
+  width:100%;
+  padding:14px;
+  border:none;
+  border-radius:10px;
+  background:#4a7cff;
+  color:#fff;
+  font-weight:600;
+  cursor:pointer;
+}
+
+/* glow states */
+.success{
+  box-shadow:0 0 25px rgba(0,255,150,.8);
+}
+.error{
+  box-shadow:0 0 25px rgba(255,80,80,.8);
+}
+
+.link{
+  text-align:center;
+  margin-top:12px;
+  color:#ffecb3;
+  cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="spotlight"></div>
+
+<div class="card" id="card">
+  <h2>Register</h2>
+
+<form method="POST" action="/register">
+
+  <input name="name" placeholder="Full Name" required>
+
+  <input name="username" placeholder="Username" required>
+
+  <input type="password" name="password" placeholder="Password" required>
+
+  <input type="password" name="repassword" placeholder="Re-type Password" required>
+
+  <input name="phone" placeholder="Phone Number" required>
+
+  <input type="email" name="email" placeholder="Email ID" required>
+
+  <input type="number" name="age" placeholder="Age" required>
+
+  <select name="occupation" required>
+    <option value="">Select</option>
+    <option value="Student">Student</option>
+    <option value="Profession">Profession</option>
+  </select>
+
+  <button type="submit">Register</button>
+</form>
+
+
+  <div class="link" onclick="location.href='/'">Back to Login</div>
+</div>
+
+<script>
+/* spotlight follow */
+const spot=document.querySelector(".spotlight");
+document.addEventListener("mousemove",e=>{
+  spot.style.left=e.clientX-180+"px";
+  spot.style.top=e.clientY-180+"px";
+});
+
+/* password validation */
+function validate(){
+  const p=document.getElementById("pass").value;
+  const r=document.getElementById("repass").value;
+  const card=document.getElementById("card");
+
+  if(p!==r){
+    card.classList.remove("success");
+    card.classList.add("error");
+    setTimeout(()=>card.classList.remove("error"),800);
+    return false;
+  }
+
+  card.classList.add("success");
+  return true;
+}
+</script>
+
+</body>
+</html>

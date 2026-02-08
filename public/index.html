@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Street Lamp Login</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@600&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;font-family:"Segoe UI",sans-serif}
+body{height:100vh;display:flex;justify-content:center;align-items:center;overflow:hidden;color:#fff;transition:background 2s linear}
+
+/* THEMES */
+body.morning{background:linear-gradient(180deg,#87ceeb,#bde0fe,#e0f7ff)}
+body.afternoon{background:linear-gradient(180deg,#5aa9e6,#7fc8f8,#cdb4db)}
+body.evening{background:linear-gradient(180deg,#ff9966,#ff5e62,#2b5876)}
+body.night{background:linear-gradient(180deg,#050b1a,#1c2b3a,#2b5876)}
+
+/* BACKGROUND SCENES — reliable animation */
+.bg-scenes{position:fixed;inset:0;overflow:hidden;z-index:-2;pointer-events:none}
+.bg-scenes img{
+ position:absolute;
+ top:0;
+ width:200px;
+ opacity:.35;
+ border-radius:18px;
+ box-shadow:0 10px 30px rgba(0,0,0,.25);
+ mask-image:radial-gradient(circle at center,black 70%,transparent 100%);
+ -webkit-mask-image:radial-gradient(circle at center,black 70%,transparent 100%);
+}
+.bg1{left:5%;  animation:fall 22s linear infinite -2s}
+.bg2{left:19%; animation:fall 25s linear infinite -6s}
+.bg3{left:33%; animation:fall 24s linear infinite -10s}
+.bg4{left:47%; animation:fall 27s linear infinite -14s}
+.bg5{left:61%; animation:fall 23s linear infinite -18s}
+.bg6{left:75%; animation:fall 28s linear infinite -22s}
+.bg7{left:89%; animation:fall 26s linear infinite -26s}
+@keyframes fall{0%{transform:translateY(-120vh)}100%{transform:translateY(120vh)}}
+
+/* SUN & MOON */
+.sun,.moon{position:fixed;left:5%;top:8%;border-radius:50%;z-index:1}
+.sun{width:160px;height:160px;background:radial-gradient(circle at 30% 30%,#fff7c2,#ffd34d 40%,#ffb300 70%,#ff8f00 100%);box-shadow:0 0 40px rgba(255,200,80,.9),0 0 120px rgba(255,200,80,.5),0 0 220px rgba(255,200,80,.25)}
+.moon{width:180px;height:180px;background:url('/moon.png') center/cover no-repeat;filter:brightness(1.45) contrast(1.15);box-shadow:0 0 25px rgba(255,255,220,.8),0 0 90px rgba(255,240,180,.45),0 0 180px rgba(255,240,180,.18)}
+body.night .sun{display:none}
+body.morning .moon,body.afternoon .moon,body.evening .moon{display:none}
+
+/* LAMPS */
+.street-lamp{position:fixed;bottom:0;width:150px;z-index:5;cursor:pointer}
+.lamp-left{left:12%}.lamp-right{right:12%}
+.lamp-pole{width:8px;height:330px;background:#1e1e1e;margin:auto;border-radius:4px}
+.lamp-head{position:absolute;bottom:330px;left:50%;transform:translateX(-50%);width:48px;height:72px;background:#2a2a2a}
+.lamp-head::before{content:"";position:absolute;inset:6px;background:#333;transition:.3s}
+.lamp-cap{position:absolute;bottom:405px;left:50%;transform:translateX(-50%);width:60px;height:14px;background:#181818}
+
+/* REALISTIC LIGHT */
+.lamp-light{position:absolute;bottom:-40px;left:50%;transform:translateX(-50%);width:700px;height:700px;opacity:0;transition:opacity .4s ease;pointer-events:none}
+.lamp-light::before{content:"";position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:500px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(255,230,180,0.55) 0%,rgba(255,220,160,0.35) 30%,rgba(255,210,150,0.18) 55%,rgba(255,200,140,0.08) 70%,transparent 85%);filter:blur(10px)}
+.lamp-light::after{content:"";position:absolute;bottom:140px;left:50%;transform:translateX(-50%);width:260px;height:320px;border-radius:50%;background:radial-gradient(circle,rgba(255,230,180,0.25),rgba(255,220,160,0.12),transparent 70%);filter:blur(25px)}
+.street-lamp.on .lamp-head::before{background:linear-gradient(#fff8d8,#ffd89a,#ffc46a);box-shadow:0 0 15px rgba(255,220,150,.9),0 0 40px rgba(255,210,140,.7),0 0 90px rgba(255,200,130,.45)}
+.street-lamp.on .lamp-light{opacity:1}
+
+/* CARD */
+.card{width:360px;background:rgba(255,255,255,0.08);backdrop-filter:blur(18px);padding:35px;border-radius:18px;box-shadow:0 30px 60px rgba(0,0,0,.5);z-index:10;animation:cardEnter .9s ease forwards;opacity:0;transform:translateY(40px) scale(.95)}
+@keyframes cardEnter{to{opacity:1;transform:translateY(0) scale(1)}}
+.card h2{text-align:center;margin-bottom:25px;font-family:'Noto Sans Tamil',sans-serif}
+body.morning .card h2,body.afternoon .card h2{color:#222;text-shadow:none}
+body.night .card h2,body.night .link{color:#ffe9a8;animation:glow 2s ease-in-out infinite alternate}
+@keyframes glow{from{text-shadow:0 0 5px #ffe9a8,0 0 10px #ffd37a}to{text-shadow:0 0 18px #fff3c4,0 0 30px #ffc94d}}
+.card input{width:100%;padding:14px;margin-bottom:14px;border:none;border-radius:10px;background:rgba(255,255,255,.18);color:#fff;transition:.25s}
+.card input:focus{outline:none;background:rgba(255,255,255,.28);box-shadow:0 0 0 2px rgba(255,255,255,.25),0 0 12px rgba(255,220,150,.6);transform:scale(1.02)}
+.card button{width:100%;padding:14px;border:none;border-radius:10px;background:#4a7cff;color:#fff;font-weight:600;cursor:pointer;position:relative;overflow:hidden}
+.link{text-align:center;margin-top:15px;color:#ffecb3;cursor:pointer}
+#errorBox{display:none;margin-top:10px;padding:10px;border-radius:8px;background:#ff4d4d;color:white;text-align:center;font-weight:600}
+.toast{position:fixed;top:20px;right:20px;background:#22c55e;color:white;padding:14px 22px;border-radius:12px;box-shadow:0 10px 25px rgba(0,0,0,.15);font-weight:600;opacity:0;transform:translateY(-20px);transition:.4s;z-index:9999}
+.toast.show{opacity:1;transform:translateY(0)}
+</style>
+</head>
+<body class="night">
+<div class="bg-scenes">
+<img class="bg1" src="https://images.unsplash.com/photo-1599058917765-a780eda07a3e">
+<img class="bg2" src="https://images.unsplash.com/photo-1544006659-f0b21884ce1d?auto=format&fit=crop&w=900&q=60">
+<img class="bg3" src="https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?auto=format&fit=crop&w=900&q=60">
+<img class="bg4" src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee">
+<img class="bg5" src="https://images.unsplash.com/photo-1513258496099-48168024aec0?auto=format&fit=crop&w=900&q=60">
+<img class="bg6" src="https://images.unsplash.com/photo-1496307042754-b4aa456c4a2d?auto=format&fit=crop&w=900&q=60">
+<img class="bg7" src="https://images.unsplash.com/photo-1506126613408-eca07ce68773?auto=format&fit=crop&w=900&q=60">
+</div>
+<div class="sun"></div>
+<div class="moon"></div>
+<div class="street-lamp lamp-left" onclick="toggleLamp(this)"><div class="lamp-cap"></div><div class="lamp-head"></div><div class="lamp-pole"></div><div class="lamp-light"></div></div>
+<div class="street-lamp lamp-right" onclick="toggleLamp(this)"><div class="lamp-cap"></div><div class="lamp-head"></div><div class="lamp-pole"></div><div class="lamp-light"></div></div>
+<div class="card">
+<h2>தெருவிளக்கு திணமும்</h2>
+<form method="POST" action="/login">
+<input name="username" placeholder="Username" required>
+<input type="password" name="password" placeholder="Password" required>
+<button type="submit">Login</button>
+</form>
+<div id="errorBox">Invalid username or password</div>
+<div id="toast" class="toast">Registered Successfully 🎉</div>
+<div class="link" onclick="location.href='register.html'">New user? Register here</div>
+</div>
+<script>
+function toggleLamp(el){el.classList.toggle('on')}
+const params=new URLSearchParams(window.location.search);
+if(params.get('registered')==='1'){const t=document.getElementById('toast');t.classList.add('show');setTimeout(()=>{t.classList.remove('show');window.history.replaceState({},document.title,'/');},3000)}
+if(params.get('error')==='1'){const e=document.getElementById('errorBox');e.style.display='block';setTimeout(()=>{e.style.display='none';window.history.replaceState({},document.title,'/');},3000)}
+function updateTheme(){const h=new Date().getHours();document.body.classList.remove('morning','afternoon','evening','night');if(h>=5&&h<11)document.body.classList.add('morning');else if(h>=11&&h<17)document.body.classList.add('afternoon');else if(h>=17&&h<19)document.body.classList.add('evening');else document.body.classList.add('night');}
+updateTheme();setInterval(updateTheme,1000);
+</script>
+</body>
+</html>
